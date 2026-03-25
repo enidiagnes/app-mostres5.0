@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<title>Gestió de Mostres</title>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+
+<style>
+body {
+  font-family: Arial;
+  margin: 0;
+  background: linear-gradient(135deg,#ffd6e8,#ffeaf4);
+}
+
+header {
+  padding:20px;
+  text-align:center;
+  color:#d63384;
+  font-size:22px;
+  font-weight:bold;
+}
+
+.container {
+  background:white;
+  margin:15px;
+  padding:20px;
+  border-radius:20px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+input {
+  width:100%;
+  padding:12px;
+  margin:6px 0;
+  border-radius:10px;
+  border:1px solid #eee;
+}
+
+button {
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:12px;
+  background:#ff99bb;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:hover {
+  background:#ff6699;
+}
+
+#qr {
+  text-align:center;
+  margin-top:15px;
+}
+
+.card {
+  background:white;
+  padding:20px;
+  border-radius:20px;
+  margin:20px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.15);
+}
+
+.title {
+  font-size:24px;
+  color:#d63384;
+}
+
+.field {
+  margin:10px 0;
+}
+
+img {
+  width:100%;
+  border-radius:15px;
+  margin-top:15px;
+}
+</style>
+
+</head>
+
+<body>
+
+<header>🌸 Gestió de Mostres</header>
+
+<div class="container" id="app">
+
+<h3>Crear mostra</h3>
+
+<input id="id" placeholder="ID (M-001)">
+<input id="tipus" placeholder="Tipus de mostra">
+<input id="data" type="date">
+<input id="hora" type="time">
+<input id="historia" placeholder="Nº història pacient">
+
+<label>📸 Afegir foto</label>
+<input type="file" id="foto" accept="image/*">
+
+<button onclick="crearQR()">Generar QR</button>
+
+<div id="qr"></div>
+
+<img id="preview" style="display:none;">
+
+</div>
+
+<script>
+
+let imatgeBase64 = "";
+
+// FOTO → BASE64 (per mostrar, NO per QR)
+document.getElementById("foto").addEventListener("change", function(e){
+  let file = e.target.files[0];
+  let reader = new FileReader();
+
+  reader.onload = function(){
+    imatgeBase64 = reader.result;
+    document.getElementById("preview").src = imatgeBase64;
+    document.getElementById("preview").style.display = "block";
+  }
+
+  if(file) reader.readAsDataURL(file);
+});
+
+
+// GENERAR QR (NOMÉS DADES PETITES)
+function crearQR(){
+
+let id = document.getElementById("id").value;
+let tipus = document.getElementById("tipus").value;
+let data = document.getElementById("data").value;
+let hora = document.getElementById("hora").value;
+let historia = document.getElementById("historia").value;
+
+if(!id){
+  alert("Introdueix un ID!");
+  return;
+}
+
+let base = window.location.href.split("?")[0];
+
+let url = `${base}?id=${id}&tipus=${tipus}&data=${data}&hora=${hora}&historia=${historia}`;
+
+document.getElementById("qr").innerHTML = "";
+
+new QRCode(document.getElementById("qr"), {
+  text: url,
+  width: 200,
+  height: 200
+});
+}
+
+
+// LLEGIR QR
+const params = new URLSearchParams(window.location.search);
+const id = params.get("id");
+
+if(id){
+
+let tipus = params.get("tipus") || "";
+let data = params.get("data") || "";
+let hora = params.get("hora") || "";
+let historia = params.get("historia") || "";
+
+document.body.innerHTML = `
+
+<div class="card">
+
+<div class="title">🧪 Mostra ${id}</div>
+
+<div class="field"><b>Tipus:</b> <span id="v_tipus">${tipus}</span></div>
+<div class="field"><b>Data:</b> <span id="v_data">${data}</span></div>
+<div class="field"><b>Hora:</b> <span id="v_hora">${hora}</span></div>
+<div class="field"><b>Història:</b> <span id="v_historia">${historia}</span></div>
+
+<button onclick="editar()">✏️ Editar</button>
+
+<div id="editBox" style="display:none;">
+  <input id="e_tipus" value="${tipus}">
+  <input id="e_data" value="${data}">
+  <input id="e_hora" value="${hora}">
+  <input id="e_historia" value="${historia}">
+  <button onclick="guardar()">💾 Guardar</button>
+</div>
+
+</div>
+`;
+}
+
+
+// EDITAR
+function editar(){
+  document.getElementById("editBox").style.display="block";
+}
+
+
+// GUARDAR
+function guardar(){
+
+document.getElementById("v_tipus").innerText = document.getElementById("e_tipus").value;
+document.getElementById("v_data").innerText = document.getElementById("e_data").value;
+document.getElementById("v_hora").innerText = document.getElementById("e_hora").value;
+document.getElementById("v_historia").innerText = document.getElementById("e_historia").value;
+
+alert("Canvis guardats ✔️");
+}
+
+</script>
+
+</body>
+</html>
